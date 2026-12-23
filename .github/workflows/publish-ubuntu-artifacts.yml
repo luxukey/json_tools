@@ -1,0 +1,31 @@
+name: Upload verified Ubuntu build
+on:
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Download completed build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 51293369259 --repo "${{ github.repository }}" --name json4u-ubuntu-amd64 --dir artifacts
+      - name: Verify checksums
+        run: |
+          set -euo pipefail
+          find artifacts -type f -print
+          while IFS= read -r checksum; do
+            (cd "$(dirname "$checksum")" && sha256sum -c "$(basename "$checksum")")
+          done < <(find artifacts -name SHA256SUMS -type f)
+          test "$(find artifacts -name '*.AppImage' -type f | wc -l)" -eq 1
+          test "$(find artifacts -name '*.deb' -type f | wc -l)" -eq 1
+          mkdir release-files
+          find artifacts -name '*.AppImage' -type f -exec cp {} release-files/ \;
+          find artifacts -name '*.deb' -type f -exec cp {} release-files/ \;
+          (cd release-files && sha256sum ./*.AppImage ./*.deb > SHA256SUMS-ubuntu)
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v3.7.10 release-files/* --repo "${{ github.repository }}"
