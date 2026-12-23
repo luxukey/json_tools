@@ -26,7 +26,7 @@ jobs:
       - run: pnpm exec vitest run
       - run: pnpm desktop:frontend:build
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml --features tauri/custom-protocol
-      - run: pnpm desktop:build --bundles deb
+      - run: pnpm desktop:build --bundles deb,appimage
       - name: Inspect installer
         working-directory: src-tauri/target/release/bundle/deb
         run: |
@@ -35,10 +35,21 @@ jobs:
             dpkg-deb --info "$package"
           done
           sha256sum ./*.deb > SHA256SUMS
+      - name: Inspect AppImage
+        working-directory: src-tauri/target/release/bundle/appimage
+        run: |
+          set -euo pipefail
+          for package in ./*.AppImage; do
+            file "$package"
+            test -x "$package"
+          done
+          sha256sum ./*.AppImage > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: json4u-ubuntu-amd64
           path: |
             src-tauri/target/release/bundle/deb/*.deb
             src-tauri/target/release/bundle/deb/SHA256SUMS
+            src-tauri/target/release/bundle/appimage/*.AppImage
+            src-tauri/target/release/bundle/appimage/SHA256SUMS
           if-no-files-found: error
