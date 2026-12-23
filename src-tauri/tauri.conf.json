@@ -1,0 +1,38 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "JSON4U",
+  "version": "3.7.10",
+  "identifier": "dev.json4u.desktop",
+  "build": {
+    "beforeDevCommand": "pnpm desktop:frontend",
+    "beforeBuildCommand": "pnpm desktop:frontend:build",
+    "devUrl": "http://127.0.0.1:1420",
+    "frontendDist": "../dist/desktop"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "JSON4U",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 740,
+        "minHeight": 460
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg"],
+    "icon": ["icons/icon.png", "icons/icon.icns"],
+    "license": "Apache-2.0",
+    "resources": { "../LICENSE": "LICENSE" },
+    "macOS": {
+      "minimumSystemVersion": "13.0",
+      "signingIdentity": "-"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "identifier": "desktop-main",
+  "description": "Events and window lifecycle for the local JSON4U editor",
+  "windows": ["main"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten", "core:window:allow-destroy"]
+}

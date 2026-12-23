@@ -1,0 +1,48 @@
+import { type Dispatch, type RefObject, SetStateAction, useEffect, useState } from "react";
+import { ViewMode } from "@/lib/db/config";
+import type { TableGrid } from "@/lib/table/types";
+import { useStatusStore } from "@/stores/statusStore";
+import { useTreeMeta } from "@/stores/treeStore";
+import type { Virtualizer } from "@tanstack/react-virtual";
+import { useShallow } from "zustand/shallow";
+import { scrollTo } from "./useRevealNode";
+
+export function useTableGrid(
+  virtualizer: Virtualizer<HTMLDivElement, Element>,
+  containerRef: RefObject<HTMLDivElement>,
+  setTableGrid: Dispatch<SetStateAction<TableGrid>>,
+) {
+  const { isTableView, setTableEditModePos } = useStatusStore(
+    useShallow((state) => ({
+      isTableView: state.viewMode === ViewMode.Table,
+      setTableEditModePos: state.setTableEditModePos,
+    })),
+  );
+  const { version: treeVersion, needReset } = useTreeMeta();
+  // Prevent the graph from being re-rendered when switching to other tabs
+  const [renderedVersion, setRenderedVersion] = useState(-1);
+
+  useEffect(() => {
+    if (!(window.worker && isTableView) || renderedVersion === treeVersion) {
+      console.l("skip table render:", isTableView, treeVersion);
+      return;
+    }
+    let current = true;
+    (async () => {
+      const t = await window.worker.createTable(treeVersion);
+      if (!current || !t) return;
+      setTableGrid(t);
+      setRenderedVersion(treeVersion);
+
+      if (needReset) {
+        setTableEditModePos(undefined);
+        scrollTo(virtualizer, containerRef, 0, 0);
+      }
+
+      console.l("create a new table:", treeVersion, needReset, t.width, t.height);
+    })();
+    return () => {
+      current = false;
+    };
+  }, [isTableView, treeVersion, setTableGrid]);
+}

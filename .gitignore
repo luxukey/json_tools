@@ -1,0 +1,65 @@
+upload-monaco-editor.sh
+.trae
+e2e/foo.spec.ts
+*.report.html
+tsconfig.tsbuildinfo
+public/sw.js*
+.vscode
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+runner-results/
+cypress/screenshots/
+cypress/parallel-weights.json
+multi-reporter-config.json
+.idea/
+dist/
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# testing
+coverage/
+auto-imports.d.ts
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files
+.env.local
+.env.development
+.env.production
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# Million Lint
+.million
+
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Tauri
+/src-tauri/target/
+/src-tauri/gen/schemas/

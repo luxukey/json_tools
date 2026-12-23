@@ -1,0 +1,44 @@
+name: Ubuntu desktop package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install desktop dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libssl-dev
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit
+      - run: pnpm exec vitest run
+      - run: pnpm desktop:frontend:build
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml --features tauri/custom-protocol
+      - run: pnpm desktop:build --bundles deb
+      - name: Inspect installer
+        working-directory: src-tauri/target/release/bundle/deb
+        run: |
+          set -euo pipefail
+          for package in ./*.deb; do
+            dpkg-deb --info "$package"
+          done
+          sha256sum ./*.deb > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: json4u-ubuntu-amd64
+          path: |
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/deb/SHA256SUMS
+          if-no-files-found: error
