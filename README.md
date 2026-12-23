@@ -1,176 +1,80 @@
-<p align="center">
-<img src="./src/app/icon.svg" height="150">
-</p>
+# JSON4U
 
-<h1 align="center">
-JSON For You
-</h1>
-<p align="center">
-The best JSON visualization and processing tool.
-<br />
+JSON4U 是一个本地优先的数据查看和编辑工具，支持在源码、关系图、表格和列式导航之间切换。桌面版使用 Tauri 2 和 Rust 提供本地文件读写，日常编辑无需登录。
 
-<p align="center">
-<a href="https://json4u.com/editor"><b>Try it now</b></a> · <a href="https://json4u.cn">中文网址</a>
-</p>
+当前版本为 **3.7.10**。已构建和验证的平台是 Apple Silicon Mac，要求 macOS 13 或更高版本。
 
-## Features
+## 主要功能
 
-- Graph and Table view modes.
-- Structured and text comparisons.
-- Validate with error context.
-- Nested parsing.
-- Supporting [jq](https://jqlang.github.io/jq).
-- Import and export CSV file.
-- Well-designed and easy-to-use UI.
+- **本地文件与多标签**：打开、编辑、保存和另存文件。各标签分别保留编辑内容、撤销记录和视图状态。磁盘文件被外部修改时，提供继续编辑、另存和重新加载入口。
+- **格式与转换**：支持 JSON、JSONL/NDJSON、YAML、TOML、CSV/TSV、Python 和 JavaScript 字面量，以及混合日志中的 JSON。提供格式转换和输出预览。
+- **查看与导航**：使用源码、关系图、表格和列式导航查看结构，搜索字段并定位源码。支持复制路径和值、图像导出及调整侧栏宽度。
+- **校验与修复**：显示语法错误的位置和原因，提供 JSON 修复预览。应用修复后可检查内容，再决定是否保存。
+- **比较与查询**：支持结构比较、文本比较、jq、JSONPath 和本地 yq 查询。查询和转换结果可预览、复制或另存。
+- **大文件**：按文件大小、结构和内存压力选择编辑或只读预览。只读模式按 64 KiB 分块查看，支持字节位置跳转和最多八个独立预览。导入和后台分析可取消。
+- **草稿与设置**：提供本地草稿恢复、最近文件、主题、折行、缩进和工作区布局设置。
+- **AI 助手**：可配置 OpenAI 兼容的 Chat Completions API，用于问答、生成 JSON 和生成 yq 表达式。默认不附加文档，发送范围由用户选择。
 
-<table>
-<tr>
-<td><img src="./public/example/jq.gif"></td>
-<td><img src="./public/example/nest-parse.webp"></td>
-</tr>
-<tr>
-<td><img src="./public/example/graph.webp"></td>
-<td><img src="./public/example/table.webp"></td>
-</tr>
-</table>
+## 安装 macOS 版本
 
-## Roadmap
+从 dist/installers/ 获取 JSON4U_3.7.10_aarch64.dmg，打开后将 **JSON4U.app** 拖入“应用程序”文件夹。同目录的 SHA256SUMS 可用于校验安装包。
 
-- [x] Improve performance to support large files (>= 1mb).
-  - [x] Only render visible nodes in graph mode.
-  - [x] Optimize performance of table mode (see [discussion](https://github.com/loggerhead/json4u/discussions/55)).
-  - [ ] ~~Use wasm in web worker for parsing (use rust)~~.
-  - [ ] ~~Consider [changing the editor to Ace](https://medium.com/miro-engineering/how-we-integrated-a-code-editor-on-the-miro-canvas-a41e0eff7f21).~~
-- [x] Improve interoperability between left and right panels.
-  - [x] Support search in graph mode (synchronize reveal between left and right panels).
-  - [ ] ~~Support search via JSON path (synchronize reveal)~~.
-  - [x] Support modifications in view mode.
-  - [ ] ~~Support synchronize fold and unfold between left and right panels~~.
-  - [x] Support displaying the key count of an object/array node after folding.
-- [ ] Add a group API to support file upload and retrieval.
-  - [ ] Support share with an expiration date.
-  - [ ] Support auto upload local files to server.
-  - [ ] Provide a command line tool ([#24](https://github.com/loggerhead/json4u/issues/24)).
-  - [ ] Provide vscode plugin.
-  - [ ] Support preprocessing via jq before fetch.
-- [ ] Integrating AI to provide certain functions (under research).
-  - [ ] Integrating basic AI capabilities in server side.
-- [ ] Experience enhancement
-  - [x] Support [JSON HERO](https://jsonhero.io/) like value preview
-    - [x] Support for timestamp and date strings.
-    - [x] Support URL parsing.
-    - [x] Support image preview.
-    - [ ] ~~Support for previewing leaf nodes at the same level.~~
-  - [ ] Support jsonc and jsonl.
-    - [ ] Design the UI for jsonl.
-  - [ ] Support collapsing blocks with no differences in comparison results.
-  - [ ] Change the switch to dropdown menu in comparison button.
-    - [ ] Support key comparison for object nodes.
-  - [ ] Support operations at the node dimension.
-    - [ ] Support copy a node.
-    - [ ] Support delete a node.
-    - [ ] Consider supporting the ability to move a node.
-    - [ ] Consider supporting the elevation of node levels.
+```bash
+cd dist/installers
+shasum -a 256 -c SHA256SUMS
+```
 
-## Setup
+当前安装包使用 ad-hoc 签名，用于本地分发。应用菜单中的 **About JSON4U**、左侧操作栏和设置面板均提供版本号入口。
 
-1. `git clone --depth 100 https://github.com/loggerhead/json4u`
-2. Run `pnpm install` in repo's root folder.
-3. Run `pnpm dev` to run the development server.
-4. Open [http://localhost.json4u.com:3000](http://localhost.json4u.com:3000) with your browser to see the result.
-5. Make changes to the code and see the result in the browser.
+Ubuntu 20.04、22.04、24.04 和 Windows 版本正在适配，目前仓库没有经过验证的对应安装包。
 
-If you want to test webhook:
+## 使用方法
 
-1. Install whcli: `npm install -g @webhooksite/cli`.
-2. Get token from [webhook.site](https://webhook.site/).
-3. Run `whcli forward --target=http://localhost.json4u.com:3000 --token=TOKEN_YOU_GET`
+1. 启动应用，在空白工作区选择“打开”，或使用 ⌘O 选择本地文件。
+2. 在源码区编辑内容，在右侧选择图、表或列式导航。拖动分隔线可调整区域宽度。
+3. 使用左侧操作栏进行保存、格式化、压缩、修复和比较。使用 ⌘K 打开命令搜索。
+4. 使用 ⌘S 保存当前标签，或使用“另存为”选择新路径。修复结果需应用到编辑器后再保存。
 
-## Contribution Guide
+AI 助手通过工具栏按钮打开。配置 API 地址、模型 ID 和可选密钥后，点击发送或按 Enter 提交，Shift+Enter 换行。配置和密钥保留在当前应用会话中。
 
-I'm really excited that you are interested in contributing to JSON For You. Before submitting your contribution, please make sure to take a moment and read through the following guide:
+## 本地开发
 
-1. Search for the `TODO` keyword in the code first. If it's found, then you can work base on it directly.
-2. Otherwise:
+需要 Node.js、项目指定版本的 pnpm、Rust 和 Xcode Command Line Tools。
 
-   - If you want to add a new feature, provide a convincing reason to add this feature. Ideally, you should open a suggestion issue first and have it approved before working on it.
-   - If fixing bug, provide a description of the bug in the PR.
-   - Other minor changes that don't affect the logic of the code, such as fixing typos, translating comments into English, and adding comments, are all welcome. Just submit a PR.
+```bash
+pnpm install --frozen-lockfile
+pnpm desktop:dev
+```
 
-3. I wish to keep JSON For You lightweight and fast. Please being aware of the number of npm dependencies and their size and don't add **unnecessary** dependencies.
-4. Run `pnpm test` to make sure your code pass the core tests.
+构建 macOS 应用和 DMG：
 
-## Acknowledgment
+```bash
+pnpm desktop:build
+```
 
-- Famous library that most people know: [React](https://react.dev/), [Tailwind CSS](https://tailwindcss.com/), [Next.js](https://nextjs.org/), [Zustand](https://zustand-demo.pmnd.rs/) and [Zod](https://zod.dev/).
-- [React Flow](https://github.com/xyflow/xyflow): Extensible and customizable library for building interactive graphs.
-- [next-intl](https://github.com/amannn/next-intl): An out-of-the-box i18n library for Next.js that considers almost all of your usage scenarios.
-- [Vitest](https://vitest.dev/): A blazing fast unit testing framework for JavaScript.
-- And all the developers who contributed to open source!
+构建结果位于 src-tauri/target/release/bundle/。如本机默认 SDK 与工具链不兼容，可在构建命令前设置 SDKROOT 指向已安装的兼容 SDK。
 
-## License
+运行前端测试和类型检查：
 
-[Apache](./LICENSE) License © 2022-Present [loggerhead](https://github.com/loggerhead)
+```bash
+pnpm exec tsc --noEmit
+pnpm exec vitest run
+```
 
-## macOS desktop app
+运行 Rust 测试：
 
-JSON4U 3.7.10 targets Apple Silicon Macs running macOS 13 or later. Mount the
-DMG and drag **JSON4U.app** to **Applications**. The release build is placed under
-`dist/installers/JSON4U_3.7.10_aarch64.dmg` together with `SHA256SUMS`. This
-build uses an ad-hoc signature and is intended for local distribution.
+```bash
+cargo test --locked --manifest-path src-tauri/Cargo.toml --features tauri/custom-protocol
+```
 
-The toolbar's leftmost button opens the **Files and editing** sidebar. The robot
-button opens the **AI Assistant** on the right. Drag the vertical dividers to
-resize the sidebars and the source/graph split. The outer dividers also respond
-to the left and right arrow keys when focused. Closing and reopening a sidebar
-restores its preferred width for the current session.
+## 项目结构
 
-Multi-file editing keeps each tab's text, undo history, and save state separate.
-If a file changes on disk, you can keep editing, save a copy, or reload the disk
-version after confirming how to handle unsaved edits.
+- desktop/ — 桌面工作区、AI 助手、文件操作界面和桌面构建入口
+- src/ — 编辑器、解析、关系图、表格和通用前端代码
+- src-tauri/ — Rust 文件读写、大文件预览、AI API 和桌面打包配置
+- **tests**/ — 前端单元测试
+- docs/JSON4U_DESKTOP_PRD.md — 桌面版需求与验收记录
 
-The 3.7.10 desktop workspace also includes:
+## 许可证
 
-- **In-app version entry**: open **About JSON4U…** from the Files and editing sidebar, the app menu's **About JSON4U** item, or read the installed version at the bottom of the Settings dialog. The version comes from the bundle metadata at runtime with the build-time package version as a browser fallback.
-- **Multi-format native editing**: JSON, JSONL/NDJSON, YAML, TOML, CSV/TSV, Python/JavaScript literals and mixed logs are detected on open, edited in place, diagnostically validated, formatted, minified, sorted, converted and saved back in their native format.
-- **Streaming large-file views**: read-only previews add streaming structure diagrams, a searchable flattened structure index and a data-flow view for very large files, with on-load cancellation and memory-pressure fallbacks.
-- **AI yq and local recursive extraction**: the AI Assistant can generate yq expressions from the current document with a local preview, copy, apply-to-document and open-in-new-tab actions; nested JSON strings can be recursively compacted and cursor-adjacent JSON extracted with origin provenance.
-- **Graph workspace upgrades**: focus-subgraph mode, minimap, in-canvas editing, table nodes and graph-to-table drill-down, plus large-file graph virtualization and layout-fingerprint reuse.
-- **Document insights and navigation**: document info panel, example documents, hover previews for values, URL loading, a read-only raw viewer and shareable `https://json4u.com/editor?...` deep-link sessions with startup-argument handling.
-- **Column navigation** with history, breadcrumb, keyboard copy, large-collection windows and per-tab/draft persistence.
-- **Draft recovery and settings**: recent files, split widths, theme, word wrap, indent and common view; local drafts with conflict prompts, recovery, save-as and discard.
-- **Conversion and outputs**: CSV import/export previews, YAML/TOML/CSV/JSON output formats with conversion warnings, nested string extraction, JSONL/NDJSON record parsing, on-demand log JSON extraction, yq, and TypeScript/Go/Rust/Python/Java/Kotlin/C#/Swift/Dart/Ruby/PHP type generation.
-- **Local value previews** for colors, dates, URLs, Base64, Unicode, JWT (marked unverified) and safe images, plus PNG export of the graph viewport.
-- **Graph layout cache**: virtualized viewport loading plus reusable layout geometry when formatting-only edits keep the layout fingerprint unchanged.
-
-The Tauri desktop app bundles the editor and its workers for offline use. Use
-**File → Open** to load a UTF-8 JSON file, **Save** to write it back, or
-**Save As** to choose another path. **Repair JSON** previews the proposed
-syntax changes. Apply the repair in the editor and save when ready.
-
-Large JSON files open in a separate, read-only preview with 64 KiB pages and byte
-offset navigation. Up to eight previews can stay open with independent positions.
-Files above 32 MiB and documents with very long lines use this
-preview. Files above 10 MiB up to 32 MiB, plus unusually complex smaller
-documents, use lightweight text editing when their line lengths allow it. In that
-mode, Rust validates JSON at save time. The current editor stays available while
-a file is being opened, and the import can be cancelled. When macOS reports
-warning-level memory pressure, documents from 1 MiB up to 10 MiB keep normal
-structured editing, comparison and diagnostics; only larger or over-budget files
-fall back to lightweight or read-only previews.
-
-The desktop **AI Assistant** connects to an OpenAI-compatible Chat Completions
-API. Configure the base URL, model ID, and optional API key for the current
-session. Click Send or press Enter to submit an instruction. Shift+Enter inserts a line
-break. The default context is empty. A valid JSON response can open in a new tab
-for review and local saving.
-
-To build on macOS, install the Xcode Command Line Tools, Rust, and the pnpm version
-declared in this repo. Run `pnpm install --frozen-lockfile` and then
-`pnpm desktop:build`. The app and disk image are emitted under
-`src-tauri/target/release/bundle/`. Use `pnpm desktop:dev` for development.
-
-If the installed linker rejects the default SDK, set `SDKROOT` to a compatible
-installed SDK before building. For example, use
-`SDKROOT="$(xcrun --sdk macosx26.5 --show-sdk-path)" pnpm desktop:build`
-on a system with the macOS 26.5 SDK.
+本项目使用 [Apache License 2.0](./LICENSE)。
